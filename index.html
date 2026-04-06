@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>그린대로 아카데미 | 제국 공인 교육기관</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;700;900&display=swap');
+
+        :root {
+            --bg-dark: #050608;
+            --bg-panel: rgba(18, 20, 24, 0.65);
+            --text-main: #d3d4d6;
+            --gold: #d4af37;
+            --gold-dim: #8b7322;
+            --accent: #a32020;
+            
+            /* 학파별 컬러 & 글로우 */
+            --c-ren: #e6c27a; --g-ren: rgba(230, 194, 122, 0.4);
+            --c-imp: #7bc0a3; --g-imp: rgba(123, 192, 163, 0.4);
+            --c-bar: #8c3b3b; --g-bar: rgba(140, 59, 59, 0.5);
+            --c-cub: #4a6fa5; --g-cub: rgba(74, 111, 165, 0.4);
+            --c-mod: #b00000; --g-mod: rgba(176, 0, 0, 0.7);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Noto Serif KR', serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-color: var(--bg-dark);
+            line-height: 1.6;
+        }
+
+        /* --- 동적 배경 애니메이션 --- */
+        .bg-container {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -2;
+            background: linear-gradient(-45deg, #050608, #11131a, #0a0a0f, #181511);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .ink-blob {
+            position: fixed; border-radius: 50%; filter: blur(60px);
+            z-index: -1; opacity: 0.3;
+            animation: float 12s infinite ease-in-out alternate;
+        }
+        .ink-1 { width: 300px; height: 300px; background: var(--c-cub); top: -50px; left: 10%; animation-duration: 14s; }
+        .ink-2 { width: 400px; height: 400px; background: var(--gold-dim); bottom: -100px; right: 5%; animation-duration: 18s; animation-direction: alternate-reverse; }
+        .ink-3 { width: 250px; height: 250px; background: var(--c-bar); top: 40%; left: 40%; animation-duration: 10s; opacity: 0.15; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -40px) scale(1.1); }
+        }
+
+        /* --- 네비게이션바 --- */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(5, 6, 8, 0.85); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            z-index: 1000; display: flex; justify-content: space-between;
+            align-items: center; padding: 0 40px; height: 75px;
+        }
+
+        .logo {
+            color: var(--gold); font-size: 1.6rem; font-weight: 900;
+            letter-spacing: 3px; cursor: pointer; text-shadow: 0 0 10px var(--gold-dim);
+        }
+
+        nav ul { list-style: none; display: flex; gap: 35px; }
+        nav a {
+            color: var(--text-main); text-decoration: none; font-size: 1.05rem;
+            font-weight: 700; cursor: pointer; transition: all 0.3s ease;
+            position: relative; padding: 5px 0;
+        }
+        nav a::after {
+            content: ''; position: absolute; width: 0%; height: 2px;
+            bottom: -2px; left: 50%; background-color: var(--gold);
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); transform: translateX(-50%);
+        }
+        nav a:hover, nav a.active { color: var(--gold); text-shadow: 0 0 5px rgba(212,175,55,0.3); }
+        nav a:hover::after, nav a.active::after { width: 100%; }
+
+        /* --- 메인 및 섹션 공통 --- */
+        main { padding-top: 100px; min-height: 100vh; max-width: 1400px; margin: 0 auto; padding-bottom: 80px; }
+        .page-section { display: none; padding: 20px 40px; }
+        .page-section.active { display: block; }
+
+        .sec-title {
+            text-align: center; color: var(--gold); font-size: 2.8rem;
+            margin-bottom: 20px; text-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            letter-spacing: 2px;
+        }
+        .sec-subtitle {
+            text-align: center; color: #aaa; font-size: 1.2rem; margin-bottom: 60px; letter-spacing: 5px;
+        }
+        .sec-title::after {
+            content: ''; display: block; width: 60px; height: 3px;
+            background: var(--gold); margin: 20px auto 0;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .animate-up { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .animate-up.show { opacity: 1; transform: translateY(0); }
+
+        /* --- 홈(메인) --- */
+        .hero {
+            height: 75vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+        }
+        .hero-year { color: var(--gold-dim); font-size: 1.5rem; letter-spacing: 10px; margin-bottom: 10px; font-weight: bold; }
+        .hero h2 { font-size: 4rem; margin-bottom: 20px; color: #fff; text-shadow: 0 0 20px var(--gold-dim); letter-spacing: 4px; }
+        .hero p { font-size: 1.3rem; color: #bbb; max-width: 700px; line-height: 1.8; }
+
+        /* --- 세계관(Lore) --- */
+        .lore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 80px; }
+        @media(max-width: 900px) { .lore-grid { grid-template-columns: 1fr; } }
+        
+        .lore-box {
+            background: var(--bg-panel); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08); padding: 40px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .lore-box h3 { color: var(--gold); font-size: 1.8rem; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.2); padding-bottom: 10px; }
+        .lore-box p, .lore-box li { font-size: 1.1rem; line-height: 1.8; color: #ddd; margin-bottom: 15px; }
+
+        /* --- 5대 학파 레이아웃 --- */
+        .school-container {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 25px;
+            max-width: 1200px; margin: 0 auto;
+        }
+        .school-card {
+            background: rgba(10, 12, 16, 0.8); border-radius: 10px; padding: 30px 25px;
+            border-top: 4px solid; width: calc(33.333% - 25px); min-width: 320px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex; flex-direction: column;
+        }
+        @media(max-width: 1024px) { .school-card { width: calc(50% - 25px); } }
+        @media(max-width: 650px) { .school-card { width: 100%; } }
+
+        .school-card:hover { transform: translateY(-8px); }
+        .sc-ren { border-color: var(--c-ren); } .sc-ren:hover { box-shadow: 0 15px 30px var(--g-ren); }
+        .sc-imp { border-color: var(--c-imp); } .sc-imp:hover { box-shadow: 0 15px 30px var(--g-imp); }
+        .sc-bar { border-color: var(--c-bar); } .sc-bar:hover { box-shadow: 0 15px 30px var(--g-bar); }
+        .sc-cub { border-color: var(--c-cub); } .sc-cub:hover { box-shadow: 0 15px 30px var(--g-cub); }
+        .sc-mod { border-color: var(--c-mod); background: rgba(30,5,5,0.8); } .sc-mod:hover { box-shadow: 0 15px 30px var(--g-mod); }
+        
+        .school-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .school-header h4 { font-size: 1.6rem; margin: 0; }
+        .school-quote {
+            background: rgba(255,255,255,0.05); padding: 10px 15px; border-radius: 5px;
+            font-style: italic; font-weight: bold; margin-bottom: 20px; text-align: center; letter-spacing: 1px;
+        }
+        .school-list { list-style: none; padding: 0; flex-grow: 1; }
+        .school-list li {
+            position: relative; padding-left: 20px; margin-bottom: 12px; font-size: 1.05rem; color: #ccc;
+        }
+        .school-list li::before {
+            content: '▪'; position: absolute; left: 0; color: var(--gold); font-size: 1.2rem; line-height: 1;
+        }
+
+        /* --- 학사일정 --- */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; padding: 40px 0; }
+        .timeline::before { content: ''; position: absolute; left: 50%; width: 2px; height: 100%; background: rgba(212,175,55,0.3); transform: translateX(-50%); }
+        .timeline-item { width: 100%; margin-bottom: 40px; position: relative; display: flex; justify-content: space-between; align-items: center; }
+        .timeline-item:nth-child(odd) { flex-direction: row-reverse; }
+        .timeline-marker { position: absolute; left: 50%; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); border: 3px solid var(--bg-dark); z-index: 1; }
+        .timeline-content { width: 45%; background: var(--bg-panel); padding: 25px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); transition: transform 0.3s ease, border-color 0.3s ease; }
+        .timeline-content:hover { transform: scale(1.02); border-color: var(--gold-dim); }
+        .t-month { color: var(--gold); font-size: 1.4rem; font-weight: bold; margin-bottom: 10px; }
+        .t-desc { font-size: 1.05rem; color: #ccc; }
+
+        /* --- 갤러리 --- */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 35px; }
+        .char-card {
+            background: rgba(10, 12, 16, 0.8); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px; overflow: hidden; cursor: pointer; backdrop-filter: blur(5px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .char-card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.8); border-color: var(--gold-dim); }
+        .char-img { width: 100%; aspect-ratio: 1216 / 832; background-color: #111; object-fit: cover; border-bottom: 2px solid #222; transition: filter 0.3s ease; filter: brightness(0.85); }
+        .char-card:hover .char-img { filter: brightness(1.1); }
+        .char-info { padding: 25px; text-align: center; }
+        .char-name { font-size: 1.6rem; color: #fff; margin-bottom: 5px; font-weight: 900; letter-spacing: 1px; }
+        .char-role { color: #888; font-size: 0.95rem; margin-bottom: 12px; }
+        
+        .char-tags-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+        .hashtag { color: var(--gold); font-size: 0.85rem; font-weight: bold; background: rgba(212,175,55,0.1); padding: 3px 8px; border-radius: 4px; }
+
+        .tag { padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; }
+        .t-ren { color: #000; background: var(--c-ren); box-shadow: 0 0 8px var(--g-ren); }
+        .t-imp { color: #000; background: var(--c-imp); box-shadow: 0 0 8px var(--g-imp); }
+        .t-bar { color: #fff; background: var(--c-bar); box-shadow: 0 0 8px var(--g-bar); }
+        .t-cub { color: #fff; background: var(--c-cub); box-shadow: 0 0 8px var(--g-cub); }
+        .t-mod { color: #fff; background: var(--c-mod); box-shadow: 0 0 12px var(--g-mod); border: 1px solid #ff4d4d; }
+
+        /* --- 모달 --- */
+        #modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); z-index: 2000;
+            justify-content: center; align-items: center; opacity: 0; transition: opacity 0.4s ease;
+        }
+        #modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content {
+            background: #0f1115; width: 90%; max-width: 1000px; max-height: 90vh; overflow-y: auto;
+            border: 1px solid var(--gold-dim); border-radius: 12px; position: relative;
+            transform: scale(0.9) translateY(30px); opacity: 0;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 25px 50px rgba(0,0,0,1);
+        }
+        #modal-overlay.show .modal-content { transform: scale(1) translateY(0); opacity: 1; }
+        .modal-close { position: absolute; top: 20px; right: 25px; font-size: 2.5rem; color: #fff; cursor: pointer; transition: color 0.2s, transform 0.2s; z-index: 10; text-shadow: 0 0 10px #000; }
+        .modal-close:hover { color: var(--accent); transform: rotate(90deg); }
+        
+        .modal-header-img { width: 100%; background: #000; object-fit: contain; border-bottom: 2px solid var(--gold-dim); max-height: 70vh; transition: opacity 0.3s ease; }
+        
+        .modal-body { padding: 30px 40px; text-align: center; } 
+        .modal-title { font-size: 2.8rem; color: var(--gold); margin-bottom: 10px; font-weight: 900; }
+        
+        .modal-sub { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        .modal-hashtags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+        /* 추가된 은밀기록열람 버튼 */
+        .secret-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            color: var(--gold-dim);
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--gold-dim);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+        .secret-btn:hover {
+            color: #fff;
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(163, 32, 32, 0.6);
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+            header { flex-direction: column; height: auto; padding: 15px 10px 10px; }
+            .logo { font-size: 1.3rem; margin-bottom: 10px; }
+            nav { width: 100%; overflow-x: auto; }
+            nav::-webkit-scrollbar { display: none; }
+            nav ul { gap: 20px; padding: 0 10px 5px; justify-content: flex-start; width: max-content; margin: 0 auto; }
+            nav a { font-size: 0.95rem; white-space: nowrap; }
+            main { padding-top: 120px; }
+
+            .hero { padding: 0 15px; height: auto; min-height: 75vh; }
+            .hero-year { font-size: 1.2rem; letter-spacing: 5px; }
+            .hero h2 { font-size: 2.2rem; word-break: keep-all; }
+            .hero p { font-size: 1.05rem; }
+            .sec-title { font-size: 1.8rem; }
+            .page-section { padding: 20px 15px; }
+
+            .lore-box { padding: 25px 20px; }
+            .lore-box h3 { font-size: 1.4rem; }
+            .lore-box p, .lore-box li { font-size: 1rem; }
+
+            .school-card { padding: 25px 15px; min-width: 100%; }
+
+            .timeline { padding: 20px 0; }
+            .timeline::before { left: 15px; transform: none; }
+            .timeline-item, .timeline-item:nth-child(odd) { flex-direction: column; align-items: flex-start; padding-left: 45px; margin-bottom: 30px; }
+            .timeline-marker { left: 15px; transform: translateX(-50%); }
+            .timeline-content { width: 100%; padding: 20px; }
+
+            .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(100%, 1fr)); gap: 20px; }
+
+            .modal-content { width: 95%; margin: 10px; }
+            .modal-close { top: 10px; right: 15px; font-size: 2rem; }
+            .modal-title { font-size: 2rem; }
+            .modal-body { padding: 20px 15px; }
+            .modal-sub { flex-direction: column; gap: 8px; }
+        }
+
+        @media (max-width: 480px) {
+            .sec-title { font-size: 1.5rem; }
+            .hero h2 { font-size: 1.8rem; letter-spacing: 2px; }
+            .modal-title { font-size: 1.6rem; }
+            .char-name { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-container"></div>
+    <div class="ink-blob ink-1"></div>
+    <div class="ink-blob ink-2"></div>
+    <div class="ink-blob ink-3"></div>
+
+    <header>
+        <div class="logo" onclick="navTo('home')">GREENDAERO</div>
+        <nav>
+            <ul>
+                <li><a onclick="navTo('home')" id="nav-home" class="active">홈</a></li>
+                <li><a onclick="navTo('world')" id="nav-world">세계관 안내</a></li>
+                <li><a onclick="navTo('calendar')" id="nav-calendar">학사 일정</a></li>
+                <li><a onclick="navTo('staff')" id="nav-staff">교직원 소개</a></li>
+                <li><a onclick="navTo('students')" id="nav-students">학생 명부</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="sec-home" class="page-section active">
+            <div class="hero animate-up">
+                <div class="hero-year">IMPERIAL YEAR 3004</div>
+                <h2>현실을 그리는 자들의 요람</h2>
+                <p>제국 전역에서 선발된 재능 있는 자들이 모이는 기숙 아카데미.<br>허공에 붓을 휘둘러 제국의 새로운 법칙을 창조하십시오.</p>
+            </div>
+        </section>
+
+        <section id="sec-world" class="page-section">
+            <h2 class="sec-title animate-up">아카데미 및 마법 시스템</h2>
+            <div class="sec-subtitle animate-up">THE ARTISAN SYSTEM</div>
+            
+            <div class="lore-grid animate-up">
+                <div class="lore-box">
+                    <h3>🎨 기적의 예술, 마법 발동</h3>
+                    <p>제국력 이래, 그림은 단순한 캔버스 위의 유희가 아닙니다. 허공에 붓을 휘둘러 현실의 질량을 만들어내며, 다른 한 손의 '마지 팔레트'로 속성을 조작합니다.</p>
+                    <p>마법의 완성도는 사용자의 <strong>관찰력, 사물에 대한 이해도, 그리고 독자적인 해석</strong>에 의해 결정됩니다. 강인한 영혼의 척도인 <strong>AP(Art Point)</strong>를 소모하여 세계의 규칙을 덧칠합니다.</p>
+                </div>
+                <div class="lore-box">
+                    <h3>⚔️ 훈련 및 등급 평가 (S~F)</h3>
+                    <p>그린대로 아카데미는 제국을 수호할 고출력 능력자 육성을 목표로 합니다.</p>
+                    <p>매월 치러지는 <strong>모의 전투 훈련</strong>을 통해 묘사력, AP 운용 효율을 측정하며 최상위 전력인 S등급부터 개입이 불가능한 F등급까지 철저한 실력 위주의 계급이 부여됩니다.</p>
+                </div>
+            </div>
+
+            <h3 style="color:var(--gold); font-size: 2rem; text-align:center; margin: 80px 0 40px;" class="animate-up">아카데미 5대 학파 철학</h3>
+            
+            <div class="school-container animate-up">
+                <div class="school-card sc-ren">
+                    <div class="school-header">
+                        <h4 style="color:var(--c-ren)">르네상스 학파</h4>
+                    </div>
+                    <div class="school-quote" style="color:var(--c-ren)">"현실을 만든다"</div>
+                    <ul class="school-list">
+                        <li>현실 세계를 가장 안정적이고 정밀하게 구현하는 정통 학파</li>
+                        <li>실제 존재하는 물리적 대상 및 자아를 가진 사념체 생성 가능</li>
+                        <li>구현체 유지 시 사용자의 AP가 지속적으로 소모됨</li>
+                    </ul>
+                </div>
+
+                <div class="school-card sc-imp">
+                    <div class="school-header">
+                        <h4 style="color:var(--c-imp)">인상주의 학파</h4>
+                    </div>
+                    <div class="school-quote" style="color:var(--c-imp)">"현실을 흐린다"</div>
+                    <ul class="school-list">
+                        <li>물리적 대상 생성 대신 빛, 색, 분위기 등 상태 지각을 변화</li>
+                        <li>시야 왜곡, 거리 착시를 유도하여 압도적인 회피 기동 특화</li>
+                        <li>아군 버프 및 적군 디버프 등 전장의 흐름을 주도</li>
+                    </ul>
+                </div>
+
+                <div class="school-card sc-bar">
+                    <div class="school-header">
+                        <h4 style="color:var(--c-bar)">바로크 학파</h4>
+                    </div>
+                    <div class="school-quote" style="color:var(--c-bar)">"정신을 흔든다"</div>
+                    <ul class="school-list">
+                        <li>물리적 타격이 아닌 감정과 정신 영역에 직접 개입</li>
+                        <li>공포, 죄책감, 광기를 심어 적의 내면부터 무너뜨림</li>
+                        <li>고도의 심리전 및 행동 제한 유도에 최적화</li>
+                    </ul>
+                </div>
+
+                <div class="school-card sc-cub">
+                    <div class="school-header">
+                        <h4 style="color:var(--c-cub)">큐비즘 학파</h4>
+                    </div>
+                    <div class="school-quote" style="color:var(--c-cub)">"구조를 부순다"</div>
+                    <ul class="school-list">
+                        <li>사물의 구조를 완벽히 해체하고 여러 시점으로 강제 재구성</li>
+                        <li>공간 왜곡 및 적의 위치 교란 등 지형지물 조작</li>
+                        <li>단독 전투보단 전술의 핵이 되는 협동 전투 지원 담당</li>
+                    </ul>
+                </div>
+
+                <div class="school-card sc-mod">
+                    <div class="school-header">
+                        <h4 style="color:var(--c-mod)">모더니즘 학파</h4>
+                        <span style="background:var(--accent); color:#fff; padding:2px 8px; font-size:0.8rem; border-radius:4px; font-weight:bold;">금기 구역</span>
+                    </div>
+                    <div class="school-quote" style="color:var(--c-mod)">"의미를 정의한다"</div>
+                    <ul class="school-list">
+                        <li>형태와 물리법칙을 무시하고 "이것은 ~이다"라며 의미를 덮어씀</li>
+                        <li>타인의 '인정'이 많을수록 AP 효율이 극대화되는 특이성</li>
+                        <li>해석 붕괴 및 확신 상실 시 사용자 본인에게 치명적 역효과</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="lore-box animate-up" style="margin-top: 50px;">
+                <h3 style="color: #fff;">🔥 상위권 전투 개념 : 해석 간섭</h3>
+                <p>A~S 등급 이상의 엘리트 간 전투에서는 단순한 AP 출력 다툼을 넘어 서로의 법칙이 충돌하는 <strong>해석 간섭</strong>이 발생합니다. 이는 사용자의 확신과 집중도에 따라 승패가 갈립니다.</p>
+                <p style="color:#aaa; font-size:1rem; margin-top:10px;">* Ex.[르네상스]의 단단한 사념체를[큐비즘]이 강제로 해체하려 시도하거나,[인상주의]의 환각과[바로크]의 정신 지배가 충돌하여 전장 전체가 기괴하게 일그러지는 현상.</p>
+            </div>
+        </section>
+
+        <section id="sec-calendar" class="page-section">
+            <h2 class="sec-title animate-up">제국력 3004년도 학사 일정</h2>
+            <div class="sec-subtitle animate-up">ACADEMIC CALENDAR</div>
+            
+            <div class="timeline animate-up">
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="t-month">3월 (March)</div>
+                        <div class="t-desc">1학기 개강. 기초 묘사력 평가 및 적성에 따른 학파 임시 배정.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="t-month">4월 (April)</div>
+                        <div class="t-desc">제 1차 정기 모의 전투. 신입생 및 재학생 전원의 AP 운용 효율을 측정하여 S~F 초기 등급 산정.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="t-month">5월 (May)</div>
+                        <div class="t-desc">1학기 중간고사 및 학파 간 교류전 (해석 간섭 및 협동 전투 이론 실습).</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="t-month">7월 (July)</div>
+                        <div class="t-desc">야외 실전 스케치 훈련 및 1학기 기말고사. 이후 하계 방학 시작.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="t-month">10월 (October)</div>
+                        <div class="t-desc">아카데미 예술제 개최. 개인 사념체 전시 및 토너먼트 형식의 친선 랭킹전.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="t-month">12월 (December)</div>
+                        <div class="t-desc">최종 심화 모의 전투 평가 및 차년도 진급을 위한 등급 확정.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-staff" class="page-section">
+            <h2 class="sec-title animate-up">아카데미 교직원</h2>
+            <div class="sec-subtitle animate-up">ACADEMY STAFF</div>
+            <div class="gallery-grid animate-up" id="staff-gallery"></div>
+        </section>
+
+        <section id="sec-students" class="page-section">
+            <h2 class="sec-title animate-up">재학생 및 요주의 인물</h2>
+            <div class="sec-subtitle animate-up">STUDENTS & OTHERS</div>
+            <div class="gallery-grid animate-up" id="student-gallery"></div>
+        </section>
+    </main>
+
+    <!-- 팝업 모달창 -->
+    <div id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal(event)">&times;</span>
+            <img src="" alt="Character Image" class="modal-header-img" id="modal-img">
+            <div class="modal-body">
+                <h2 class="modal-title" id="modal-name">이름</h2>
+                <div class="modal-sub" id="modal-desc"></div>
+                <!-- 해시태그 컨테이너 -->
+                <div class="modal-hashtags" id="modal-hashtags"></div>
+                <!-- 은밀기록열람 버튼 -->
+                <button id="secret-btn" class="secret-btn" onclick="revealSecret()">은밀기록열람</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SPA 탭 전환 & 애니메이션 ---
+        function navTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.remove('active');
+                sec.querySelectorAll('.animate-up').forEach(el => el.classList.remove('show'));
+            });
+            document.querySelectorAll('nav a').forEach(link => link.classList.remove('active'));
+            
+            const targetSec = document.getElementById('sec-' + pageId);
+            targetSec.classList.add('active');
+            if(document.getElementById('nav-' + pageId)) {
+                document.getElementById('nav-' + pageId).classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                const elements = targetSec.querySelectorAll('.animate-up');
+                elements.forEach((el, index) => {
+                    setTimeout(() => { el.classList.add('show'); }, index * 100);
+                });
+            }, 50);
+        }
+
+       // --- 캐릭터 데이터 ---
+        const charData =[
+            { id: 'c1', type: 'staff', name: '세라핌', role: '교장', school: '르네상스', schoolClass: 't-ren', rank: 'S', tags:['냉철', '지배', '질서숭배', '학원통제', '고압명령'], age: 32, gender: '여' },
+            { id: 'c2', type: 'staff', name: '아나스타샤', role: '교사', school: '르네상스', schoolClass: 't-ren', rank: 'S', tags:['자애', '섬세', '보호', '학생애', '소묘데셍전문'], age: 28, gender: '여' },
+            { id: 'c3', type: 'student', name: '사샤', role: '학생', school: '르네상스', schoolClass: 't-ren', rank: 'A', tags:['쾌활', '능글', '실험광', '돌발', '장난반말', '폭발물그림'], age: 23, gender: '여' },
+            { id: 'c4', type: 'student', name: '리젤로테', role: '학생', school: '르네상스', schoolClass: 't-ren', rank: 'B', tags:['나태', '방관', '최소효율', '관찰', '건조단답', '동물인물그림'], age: 22, gender: '여' },
+            { id: 'c5', type: 'staff', name: '셀레스티아', role: '교사', school: '인상주의', schoolClass: 't-imp', rank: 'S', tags:['화려', '열정', '빛연출', '극적', '연극과장', '환각전문'], age: 29, gender: '여' },
+            { id: 'c6', type: 'student', name: '실리에', role: '학생', school: '인상주의', schoolClass: 't-imp', rank: 'B', tags:['활달', '사교', '분위기', '활발', '빠른반말', '친구많음', '버프전문'], age: 20, gender: '여' },
+            { id: 'c7', type: 'student', name: '빌랴', role: '학생', school: '인상주의', schoolClass: 't-imp', rank: 'A', tags:['몽환', '정적', '환각', '몽중', '느릿속삭', '엉뚱', '디버프만연습', '한우물만판다'], age: 21, gender: '여' },
+            { id: 'c8', type: 'staff', name: '카트리네', role: '교사', school: '바로크', schoolClass: 't-bar', rank: 'S', tags:['유함', '원칙주의', '인간적', '선도', '공포', '날카로운취조'], age: 30, gender: '여' },
+            { id: 'c9', type: 'student', name: '에벨리나', role: '학생회장', school: '바로크', schoolClass: 't-bar', rank: 'A', tags:['완벽', '가면', '심리조종', '위선', '격조경어', '최면전문'], age: 22, gender: '여' },
+            { id: 'c10', type: 'student', name: '릴리야', role: '학생', school: '바로크', schoolClass: 't-bar', rank: 'C', tags:['소심', '밝음', '자학', '의존', '소심체', '우울화전문'], age: 20, gender: '여' },
+            { id: 'c11', type: 'staff', name: '사스키아', role: '교사', school: '큐비즘', schoolClass: 't-cub', rank: 'S', tags:['몽환', '논리', '따뜻한마음씨', '구조분석', '효율', '사무설명'], age: 31, gender: '여' },
+            { id: 'c12', type: 'student', name: '프레이야', role: '학생', school: '큐비즘', schoolClass: 't-cub', rank: 'D', tags:['호기심', '덜렁', '공간사고', '혼란', '횡설수설', '스케치전문'], age: 20, gender: '여' },
+            { id: 'c13', type: 'student', name: '마를렌', role: '학생', school: '큐비즘', schoolClass: 't-cub', rank: 'B', tags:['과묵', '실용', '장비수리', '장인', '무뚝뚝용건', '기계물리광', '기계분해'], age: 21, gender: '여' },
+            { id: 'c14', type: 'student', name: '니카', role: '지하수감자', school: '모더니즘', schoolClass: 't-mod', rank: 'S', tags:['퇴폐', '위험', '금기', '유혹', '나른관능긍정', '정의박탈'], age: 29, gender: '여' },
+            { id: 'c15', type: 'student', name: '베라', role: '학생', school: '인상주의', schoolClass: 't-imp', rank: 'F', tags:['관찰', '공허', '존재감무', '본질', '무미건조',], age: 20, gender: '여' },
+            { id: 'c16', type: 'staff', name: '알리나', role: '보건교사', school: '인상주의', schoolClass: 't-imp', rank: 'B', tags:['다정', '꼼꼼', '빛치유', '봉사', '친절존대'], age: 26, gender: '여' },
+            { id: 'c17', type: 'staff', name: '아멜리', role: '사서', school: '르네상스', schoolClass: 't-ren', rank: 'S', tags:['고결', '우유부단', '기록수호', '부드러운존칭'], age: 33, gender: '여' },
+            { id: 'c18', type: 'student', name: '소냐', role: '선도위원', school: '바로크', schoolClass: 't-bar', rank: 'A', tags:['냉정', '철저', '기계적집행', '간결군대식'], age: 24, gender: '여' }
+        ];
+
+        // --- 갤러리 렌더링 ---
+        function renderGallery() {
+            const staffContainer = document.getElementById('staff-gallery');
+            const studentContainer = document.getElementById('student-gallery');
+
+            charData.forEach(char => {
+                // c1 -> 1 -> A -> A1.webp 형태의 동적 이미지 URL 생성
+                const letter = String.fromCharCode(64 + parseInt(char.id.substring(1)));
+                const imgUrl = `https://bdishcarrot.uk/GGGG/${letter}1.webp`;
+                
+                // 해시태그 생성
+                let tagsHtml = char.tags.map(t => `<span class="hashtag">#${t}</span>`).join('');
+
+                const cardHTML = `
+                    <div class="char-card" onclick="openModal('${char.id}')">
+                        <img src="${imgUrl}" class="char-img" alt="${char.name}" loading="lazy">
+                        <div class="char-info">
+                            <h3 class="char-name">${char.name}</h3>
+                            <div class="char-role">${char.role}</div>
+                            <div style="margin: 10px 0;">
+                                <span class="tag ${char.schoolClass}">${char.school}</span>
+                                <span class="tag" style="background:rgba(212,175,55,0.2); color:var(--gold);">Rank ${char.rank}</span>
+                            </div>
+                            <div class="char-tags-container">${tagsHtml}</div>
+                        </div>
+                    </div>
+                `;
+                if (char.type === 'staff') staffContainer.innerHTML += cardHTML;
+                else studentContainer.innerHTML += cardHTML;
+            });
+        }
+
+        // --- 모달 제어 ---
+        let currentSelectedCharId = null;
+
+        function openModal(charId) {
+            currentSelectedCharId = charId;
+            const char = charData.find(c => c.id === charId);
+            if(!char) return;
+
+            document.getElementById('modal-name').innerText = char.name;
+            document.getElementById('modal-desc').innerHTML = `
+                <strong style="color:#fff; font-size:1.1rem;">${char.role}</strong> 
+                <span class="${char.schoolClass}" style="padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.95rem;">${char.school}</span>
+                <span style="color:var(--gold); border: 1px solid var(--gold); padding:3px 10px; border-radius:20px; font-weight:bold; font-size:0.95rem;">Rank ${char.rank}</span>
+                <span style="color:#aaa; font-size:0.95rem; margin-left:10px;">${char.age}세 / ${char.gender}</span>
+            `;
+            
+            // 모달 안쪽 해시태그 렌더링
+            document.getElementById('modal-hashtags').innerHTML = char.tags.map(t => `<span class="hashtag" style="font-size:1rem; padding:5px 12px;">#${t}</span>`).join('');
+            
+            // 이미지 적용 (초기 이미지는 A1, B1 형태)
+            const letter = String.fromCharCode(64 + parseInt(char.id.substring(1)));
+            const imgUrl = `https://bdishcarrot.uk/GGGG/${letter}1.webp`;
+            document.getElementById('modal-img').src = imgUrl;
+
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.add('show');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        // 은밀기록열람 (새로운 이미지 로드)
+        function revealSecret() {
+            if(!currentSelectedCharId) return;
+            const charIndex = parseInt(currentSelectedCharId.substring(1));
+            // a, b, c ... 형태의 소문자 추출 (97 = 'a')
+            const letter = String.fromCharCode(96 + charIndex);
+            const imgUrl = `https://bdishcarrot.uk/GGGG/${letter}2.webp`;
+            document.getElementById('modal-img').src = imgUrl;
+        }
+
+        function closeModal(e) {
+            if(e.target.id === 'modal-overlay' || e.target.classList.contains('modal-close')) {
+                document.getElementById('modal-overlay').classList.remove('show');
+                document.body.style.overflow = 'auto'; 
+            }
+        }
+
+        // --- 초기화 ---
+        window.onload = () => {
+            renderGallery();
+            navTo('home'); 
+        };
+    </script>
+</body>
+</html>
